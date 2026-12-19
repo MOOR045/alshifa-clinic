@@ -598,3 +598,447 @@ section {
     background: #05616b;
     transform: translateY(-3px);
 }
+/* Responsive Design - Mobile Devices */
+
+@media (max-width: 768px) {
+
+    header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+    #home {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .hero-content,
+    .hero-image {
+        width: 100%;
+    }
+
+    .hero-image img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .services-container,
+    .doctors-container,
+    .contact-container {
+        grid-template-columns: 1fr;
+    }
+
+    #about,
+    #appointment {
+        flex-direction: column;
+        padding: 35px 20px;
+    }
+
+    .about-image,
+    .about-content,
+    .appointment-info,
+    .appointment-form {
+        width: 100%;
+    }
+
+    .section-title {
+        padding: 20px;
+    }
+
+    .appointment-form input,
+    .appointment-form select,
+    .appointment-form textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    footer {
+        text-align: center;
+    }
+}
+
+/* Professional Design Improvements */
+
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+body {
+    font-family: 'Cairo', sans-serif;
+    color: #243447;
+    background-color: #ffffff;
+    line-height: 1.8;
+}
+
+h1, h2, h3, h4 {
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+section {
+    padding-top: 70px;
+    padding-bottom: 70px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-title span {
+    color: #0d9488;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.service-card,
+.doctor-card,
+.contact-card {
+    background: #ffffff;
+    border: 1px solid #e5eeee;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    transition: 0.3s ease;
+}
+
+.service-card:hover,
+.doctor-card:hover,
+.contact-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 14px 30px rgba(13, 148, 136, 0.12);
+}
+
+button,
+.book-button,
+.contact-action a {
+    background: #0d9488;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 25px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover,
+.book-button:hover,
+.contact-action a:hover {
+    background: #0f766e;
+    transform: translateY(-2px);
+}
+
+input,
+select,
+textarea {
+    font-family: inherit;
+    border: 1px solid #d6e2e2;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Scroll Reveal Animation */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.service-card,
+.doctor-card,
+.contact-card,
+.about-content,
+.appointment-info {
+    animation: fadeUp 0.8s ease both;
+}
+
+.service-card:nth-child(2),
+.doctor-card:nth-child(2),
+.contact-card:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.service-card:nth-child(3),
+.doctor-card:nth-child(3),
+.contact-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.service-card:nth-child(4) {
+    animation-delay: 0.45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Hero Section - Professional Style */
+
+#home {
+    background: linear-gradient(
+        135deg,
+        #e8f8f6 0%,
+        #f4fbff 100%
+    );
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 70px 8%;
+    box-sizing: border-box;
+}
+
+.hero-content {
+    flex: 1;
+}
+
+.hero-content .welcome {
+    display: inline-block;
+    color: #0d9488;
+    background: #d5f5f0;
+    padding: 7px 18px;
+    border-radius: 30px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.hero-content h1 {
+    font-size: clamp(32px, 5vw, 55px);
+    color: #164e63;
+    margin-bottom: 20px;
+}
+
+.hero-content p {
+    color: #526777;
+    font-size: 17px;
+    max-width: 550px;
+    margin-bottom: 30px;
+}
+
+.hero-image {
+    flex: 1;
+    text-align: center;
+}
+
+.hero-image img {
+    width: 100%;
+    max-width: 480px;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 25px;
+    box-shadow: 0 20px 45px rgba(22, 78, 99, 0.15);
+}
+
+@media (max-width: 768px) {
+    #home {
+        flex-direction: column;
+        padding: 45px 20px;
+        text-align: center;
+    }
+
+    .hero-content p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-image img {
+        height: 280px;
+    }
+}
+
+/* Professional Navigation Bar */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #ffffff;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+}
+
+nav a {
+    position: relative;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: #0d9488;
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    right: 0;
+    width: 0;
+    height: 2px;
+    background: #0d9488;
+    transition: width 0.3s ease;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+html {
+    scroll-padding-top: 100px;
+}
+
+/* Professional Doctors Section */
+
+#doctors {
+    background: #f4faf9;
+}
+
+.doctors-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.doctor-card {
+    text-align: center;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 25px 20px;
+    background: #ffffff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.doctor-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 5px solid #d5f5f0;
+    margin-bottom: 15px;
+}
+
+.doctor-card h3 {
+    color: #164e63;
+    margin-bottom: 5px;
+}
+
+.doctor-card span {
+    display: inline-block;
+    color: #0d9488;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.doctor-card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.doctor-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(13, 148, 136, 0.12);
+}
+
+@media (max-width: 768px) {
+    .doctors-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+.clinic-map {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.clinic-map h3 {
+    color: #164e63;
+    margin-bottom: 20px;
+}
+
+.clinic-map iframe {
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* Call Button */
+
+.call-button {
+    display: inline-block;
+    background: #164e63;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    margin: 10px;
+    transition: 0.3s ease;
+}
+
+.call-button:hover {
+    background: #0d9488;
+    transform: translateY(-3px);
+}
+
+/* Back To Top Button */
+
+#backToTop {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+left: auto;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #0d9488;
+    color: white;
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+    display: none;
+    z-index: 999;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+#backToTop:hover {
+    background: #164e63;
+}
