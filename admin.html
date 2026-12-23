@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم عيادة الشفاء</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7f9;
+            color: #243447;
+        }
+
+        header {
+            background: #0d9488;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 5px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            border-right: 5px solid #0d9488;
+        }
+
+        .stat-card h3 {
+            color: #687787;
+            font-size: 15px;
+        }
+
+        .stat-card strong {
+            font-size: 30px;
+            color: #0d9488;
+        }
+
+        .bookings {
+            background: white;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #e8f6f4;
+            color: #087e75;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                margin-top: 20px;
+            }
+
+            .bookings {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>عيادة الشفاء الطبية</h1>
+        <p>لوحة التحكم الإدارية</p>
+    </header>
+
+    <main class="container">
+
+        <div class="welcome">
+            <h2>مرحباً بك 👋</h2>
+            <p>إدارة ومتابعة حجوزات العيادة.</p>
+        </div>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>إجمالي الحجوزات</h3>
+                <strong id="totalBookings">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>حجوزات اليوم</h3>
+                <strong id="todayBookings">0</strong>
+            </div>
+
+        </section>
+
+        <section class="bookings">
+
+            <h2>قائمة الحجوزات</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم الحجز</th>
+                        <th>اسم المريض</th>
+                        <th>رقم الهاتف</th>
+                        <th>الطبيب</th>
+                        <th>تاريخ الموعد</th>
+                        <th>الوقت</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bookingsTable">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            سيتم عرض الحجوزات هنا.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
