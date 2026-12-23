@@ -30,11 +30,7 @@
 
         header h1 {
             margin: 0;
-            font-size: 25px;
-        }
-
-        header p {
-            margin: 5px 0 0;
+            font-size: 24px;
         }
 
         .container {
@@ -43,12 +39,61 @@
             margin: 35px auto;
         }
 
-        .welcome {
-            margin-bottom: 25px;
+        .login-card {
+            max-width: 420px;
+            margin: 55px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 18px #00000010;
         }
 
-        .welcome h2 {
-            margin-bottom: 5px;
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            background: #0d9488;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-card button {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #message {
+            color: #c0392b;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
         }
 
         .stats {
@@ -57,11 +102,14 @@
             gap: 20px;
         }
 
-        .stat-card {
+        .stat-card, .bookings {
             background: white;
             padding: 25px;
             border-radius: 14px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 3px 15px #00000008;
+        }
+
+        .stat-card {
             border-right: 5px solid #0d9488;
         }
 
@@ -76,22 +124,18 @@
         }
 
         .bookings {
-            background: white;
             margin-top: 30px;
-            padding: 25px;
-            border-radius: 14px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
             overflow-x: auto;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 650px;
+            min-width: 750px;
         }
 
         th, td {
-            padding: 14px;
+            padding: 13px;
             text-align: right;
             border-bottom: 1px solid #eee;
         }
@@ -101,23 +145,19 @@
             color: #087e75;
         }
 
-        .empty {
+        .status {
             text-align: center;
-            padding: 30px;
-            color: #888;
+            color: #687787;
+            padding: 20px;
         }
 
         @media(max-width: 600px) {
-            header h1 {
-                font-size: 20px;
-            }
-
             .container {
                 margin-top: 20px;
             }
 
-            .bookings {
-                padding: 15px;
+            .login-card, .bookings, .stat-card {
+                padding: 18px;
             }
         }
     </style>
@@ -125,16 +165,51 @@
 
 <body>
 
-    <header>
-        <h1>عيادة الشفاء الطبية</h1>
-        <p>لوحة التحكم الإدارية</p>
-    </header>
+<header>
+    <h1>عيادة الشفاء الطبية</h1>
+    <p>لوحة التحكم الإدارية</p>
+</header>
 
-    <main class="container">
+<main class="container">
 
-        <div class="welcome">
-            <h2>مرحباً بك 👋</h2>
-            <p>إدارة ومتابعة حجوزات العيادة.</p>
+    <!-- تسجيل الدخول -->
+    <section class="login-card" id="loginSection">
+        <h2>تسجيل دخول المدير</h2>
+        <p>أدخل بيانات حساب الإدارة للمتابعة.</p>
+
+        <form id="loginForm">
+            <input
+                type="email"
+                id="email"
+                placeholder="البريد الإلكتروني"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="كلمة المرور"
+                required
+            >
+
+            <button type="submit" id="loginButton">
+                تسجيل الدخول
+            </button>
+        </form>
+
+        <p id="message"></p>
+    </section>
+
+    <!-- لوحة التحكم -->
+    <section id="dashboard">
+
+        <div class="dashboard-top">
+            <div>
+                <h2>مرحباً بك 👋</h2>
+                <p>إدارة حجوزات العيادة</p>
+            </div>
+
+            <button id="logoutButton">تسجيل الخروج</button>
         </div>
 
         <section class="stats">
@@ -152,8 +227,9 @@
         </section>
 
         <section class="bookings">
-
             <h2>قائمة الحجوزات</h2>
+
+            <p id="loading" class="status">جارٍ تحميل الحجوزات...</p>
 
             <table>
                 <thead>
@@ -167,18 +243,207 @@
                     </tr>
                 </thead>
 
-                <tbody id="bookingsTable">
-                    <tr>
-                        <td colspan="6" class="empty">
-                            سيتم عرض الحجوزات هنا.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="bookingsTable"></tbody>
             </table>
-
         </section>
 
-    </main>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    // إعداد الاتصال بقاعدة البيانات
+    const SUPABASE_URL =
+        "https://bcuomhnhuipbfscrotgr.supabase.co";
+
+    // ضع Publishable Key الخاص بمشروعك هنا
+    const SUPABASE_KEY = "sb_publishable_yIKzvGIL4Lu9quBiSVdKaw_owYGk9Dp";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const loginSection = document.getElementById("loginSection");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+
+    // تسجيل الدخول
+    document.getElementById("loginForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            const button =
+                document.getElementById("loginButton");
+
+            button.disabled = true;
+            button.textContent = "جارٍ تسجيل الدخول...";
+            message.textContent = "";
+
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+            button.disabled = false;
+            button.textContent = "تسجيل الدخول";
+
+            if (error) {
+                message.textContent =
+                    "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.";
+                return;
+            }
+
+            await showDashboard(data.user);
+        }
+    );
+
+    // التحقق من الجلسة عند فتح الصفحة
+    async function checkSession() {
+
+        const { data } =
+            await supabaseClient.auth.getSession();
+
+        if (data.session) {
+            await showDashboard(data.session.user);
+        }
+    }
+
+    // إظهار لوحة التحكم بعد التحقق من الحساب
+    async function showDashboard(user) {
+
+        if (!user || user.id !==
+            "9a00f597-b924-4f1c-977e-0154024b863b") {
+
+            await supabaseClient.auth.signOut();
+
+            message.textContent =
+                "هذا الحساب غير مصرح له بدخول لوحة الإدارة.";
+
+            loginSection.style.display = "block";
+            dashboard.style.display = "none";
+            return;
+        }
+
+        loginSection.style.display = "none";
+        dashboard.style.display = "block";
+
+        await loadBookings();
+    }
+
+    // تاريخ اليوم حسب توقيت العراق
+    function getIraqDate() {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Baghdad",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const values = {};
+
+        parts.forEach(part => {
+            values[part.type] = part.value;
+        });
+
+        return `${values.year}-${values.month}-${values.day}`;
+    }
+
+    // تحميل الحجوزات
+    async function loadBookings() {
+
+        const loading = document.getElementById("loading");
+        const table = document.getElementById("bookingsTable");
+
+        loading.textContent = "جارٍ تحميل الحجوزات...";
+        table.innerHTML = "";
+
+        const { data, error } = await supabaseClient
+            .from("appointments")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+
+            loading.textContent =
+                "حدث خطأ أثناء تحميل الحجوزات. تحقق من الصلاحيات.";
+
+            console.error(error);
+            return;
+        }
+
+        const bookings = data || [];
+        const today = getIraqDate();
+
+        document.getElementById("totalBookings").textContent =
+            bookings.length;
+
+        document.getElementById("todayBookings").textContent =
+            bookings.filter(item => item.booking_day === today).length;
+
+        if (bookings.length === 0) {
+            loading.textContent = "لا توجد حجوزات حتى الآن.";
+            return;
+        }
+
+        loading.style.display = "none";
+
+        bookings.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                item.booking_number,
+                item.patient_name,
+                item.phone,
+                item.doctor || "غير محدد",
+                item.appointment_date || "غير محدد",
+                item.appointment_time || "غير محدد"
+            ];
+
+            values.forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+    }
+
+    // تسجيل الخروج
+    document.getElementById("logoutButton").addEventListener(
+        "click",
+        async function() {
+
+            await supabaseClient.auth.signOut();
+
+            dashboard.style.display = "none";
+            loginSection.style.display = "block";
+
+            document.getElementById("password").value = "";
+            message.textContent = "";
+        }
+    );
+
+    checkSession();
+</script>
 
 </body>
 </html>
+
