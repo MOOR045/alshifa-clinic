@@ -6,7 +6,7 @@ const clinicSettings = {
     name: "عيادة الشفاء الطبية",
     slogan: "نرعاكم بصحة واهتمام",
     phone: "+9647700000000",
-    whatsapp: "9647700000",
+    whatsapp: "9647XXXXXXXX",
     email: "info@alshifa-clinic.com",
     address: "النجف الأشرف - العراق"
 };
