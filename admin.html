@@ -411,7 +411,121 @@
     }
 
     // تحميل الحجوزات
-    async function loadBookings() {
+    async funtion 
+// تخزين الحجوزات المحمّلة
+let allBookings = [];
+
+// تحميل الحجوزات من Supabase
+async function loadBookings() {
+
+    const loading = document.getElementById("loading");
+    const table = document.getElementById("bookingsTable");
+
+    loading.style.display = "block";
+    loading.textContent = "جارٍ تحميل الحجوزات...";
+    table.innerHTML = "";
+
+    const { data, error } = await supabaseClient
+        .from("appointments")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        loading.textContent = "حدث خطأ أثناء تحميل الحجوزات.";
+        console.error(error);
+        return;
+    }
+
+    allBookings = data || [];
+
+    document.getElementById("totalBookings").textContent =
+        allBookings.length;
+
+    const today = getIraqDate();
+
+    document.getElementById("todayBookings").textContent =
+        allBookings.filter(item => item.booking_day === today).length;
+
+    renderBookings();
+}
+
+// عرض الحجوزات بعد تطبيق البحث والتصفية
+function renderBookings() {
+
+    const table = document.getElementById("bookingsTable");
+    const loading = document.getElementById("loading");
+
+    const searchValue = document
+        .getElementById("searchBooking")
+        .value.trim().toLowerCase();
+
+    const selectedDate = document
+        .getElementById("filterDate")
+        .value;
+
+    const filtered = allBookings.filter(item => {
+
+        const name = (item.patient_name || "").toLowerCase();
+        const phone = (item.phone || "").toLowerCase();
+
+        const matchesSearch =
+            name.includes(searchValue) ||
+            phone.includes(searchValue);
+
+        const matchesDate =
+            !selectedDate ||
+            item.appointment_date === selectedDate;
+
+        return matchesSearch && matchesDate;
+    });
+
+    table.innerHTML = "";
+
+    if (filtered.length === 0) {
+        loading.style.display = "block";
+        loading.textContent = "لا توجد حجوزات مطابقة للبحث.";
+        return;
+    }
+
+    loading.style.display = "none";
+
+    filtered.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            item.booking_number,
+            item.patient_name,
+            item.phone,
+            item.doctor || "غير محدد",
+            item.appointment_date || "غير محدد",
+            item.appointment_time || "غير محدد"
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+
+        });
+
+        table.appendChild(row);
+    });
+}
+
+// تشغيل البحث تلقائياً
+document.getElementById("searchBooking")
+    .addEventListener("input", renderBookings);
+
+// تشغيل التصفية حسب التاريخ
+document.getElementById("filterDate")
+    .addEventListener("change", renderBookings);
+
+// تحديث الحجوزات من قاعدة البيانات
+document.getElementById("refreshBookings")
+    .addEventListener("click", loadBookings);
+ {
 
         const loading = document.getElementById("loading");
         const table = document.getElementById("bookingsTable");
