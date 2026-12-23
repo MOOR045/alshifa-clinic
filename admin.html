@@ -160,6 +160,31 @@
                 padding: 18px;
             }
         }
+        
+.booking-tools {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.booking-tools input {
+    flex: 1;
+    min-width: 200px;
+    margin: 0;
+}
+
+@media(max-width: 600px) {
+    .booking-tools {
+        flex-direction: column;
+    }
+
+    .booking-tools input,
+    .booking-tools button {
+        width: 100%;
+    }
+}
+
     </style>
 </head>
 
@@ -227,7 +252,31 @@
         </section>
 
         <section class="bookings">
-            <h2>قائمة الحجوزات</h2>
+            
+<h2>قائمة الحجوزات</h2>
+
+<div class="booking-tools">
+
+    <input
+        type="search"
+        id="searchBooking"
+        placeholder="ابحث باسم المريض أو رقم الهاتف..."
+    >
+
+    <input
+        type="date"
+        id="filterDate"
+        aria-label="تصفية حسب تاريخ الموعد"
+    >
+
+    <button id="refreshBookings">
+        🔄 تحديث الحجوزات
+    </button>
+
+</div>
+
+<p id="loading" class="status">جارٍ تحميل الحجوزات...</p>
+
 
             <p id="loading" class="status">جارٍ تحميل الحجوزات...</p>
 
