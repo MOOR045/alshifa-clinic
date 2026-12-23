@@ -151,6 +151,19 @@
             padding: 20px;
         }
 
+        .booking-tools {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .booking-tools input {
+            flex: 1;
+            min-width: 200px;
+            margin: 0;
+        }
+
         @media(max-width: 600px) {
             .container {
                 margin-top: 20px;
@@ -159,32 +172,16 @@
             .login-card, .bookings, .stat-card {
                 padding: 18px;
             }
+
+            .booking-tools {
+                flex-direction: column;
+            }
+
+            .booking-tools input,
+            .booking-tools button {
+                width: 100%;
+            }
         }
-        
-.booking-tools {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 20px 0;
-}
-
-.booking-tools input {
-    flex: 1;
-    min-width: 200px;
-    margin: 0;
-}
-
-@media(max-width: 600px) {
-    .booking-tools {
-        flex-direction: column;
-    }
-
-    .booking-tools input,
-    .booking-tools button {
-        width: 100%;
-    }
-}
-
     </style>
 </head>
 
@@ -197,12 +194,12 @@
 
 <main class="container">
 
-    <!-- تسجيل الدخول -->
     <section class="login-card" id="loginSection">
         <h2>تسجيل دخول المدير</h2>
         <p>أدخل بيانات حساب الإدارة للمتابعة.</p>
 
         <form id="loginForm">
+
             <input
                 type="email"
                 id="email"
@@ -220,12 +217,12 @@
             <button type="submit" id="loginButton">
                 تسجيل الدخول
             </button>
+
         </form>
 
         <p id="message"></p>
     </section>
 
-    <!-- لوحة التحكم -->
     <section id="dashboard">
 
         <div class="dashboard-top">
@@ -252,33 +249,32 @@
         </section>
 
         <section class="bookings">
-            
-<h2>قائمة الحجوزات</h2>
 
-<div class="booking-tools">
+            <h2>قائمة الحجوزات</h2>
 
-    <input
-        type="search"
-        id="searchBooking"
-        placeholder="ابحث باسم المريض أو رقم الهاتف..."
-    >
+            <div class="booking-tools">
 
-    <input
-        type="date"
-        id="filterDate"
-        aria-label="تصفية حسب تاريخ الموعد"
-    >
+                <input
+                    type="search"
+                    id="searchBooking"
+                    placeholder="ابحث باسم المريض أو رقم الهاتف..."
+                >
 
-    <button id="refreshBookings">
-        🔄 تحديث الحجوزات
-    </button>
+                <input
+                    type="date"
+                    id="filterDate"
+                    aria-label="تصفية حسب تاريخ الموعد"
+                >
 
-</div>
+                <button type="button" id="refreshBookings">
+                    🔄 تحديث الحجوزات
+                </button>
 
-<p id="loading" class="status">جارٍ تحميل الحجوزات...</p>
+            </div>
 
-
-            <p id="loading" class="status">جارٍ تحميل الحجوزات...</p>
+            <p id="loading" class="status">
+                جارٍ تحميل الحجوزات...
+            </p>
 
             <table>
                 <thead>
@@ -294,6 +290,7 @@
 
                 <tbody id="bookingsTable"></tbody>
             </table>
+
         </section>
 
     </section>
@@ -304,20 +301,32 @@
 
 <script>
     // إعداد الاتصال بقاعدة البيانات
+
     const SUPABASE_URL =
         "https://bcuomhnhuipbfscrotgr.supabase.co";
 
-    // ضع Publishable Key الخاص بمشروعك هنا
-    const SUPABASE_KEY = "sb_publishable_yIKzvGIL4Lu9quBiSVdKaw_owYGk9Dp";
+    const SUPABASE_KEY =
+        "sb_publishable_yIKzvGIL4Lu9quBiSVdKaw_owYGk9Dp";
 
     const supabaseClient = window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_KEY
     );
 
-    const loginSection = document.getElementById("loginSection");
-    const dashboard = document.getElementById("dashboard");
-    const message = document.getElementById("message");
+    const ADMIN_ID =
+        "9a00f597-b924-4f1c-977e-0154024b863b";
+
+    const loginSection =
+        document.getElementById("loginSection");
+
+    const dashboard =
+        document.getElementById("dashboard");
+
+    const message =
+        document.getElementById("message");
+
+    // تخزين الحجوزات المحملة
+    let allBookings = [];
 
     // تسجيل الدخول
     document.getElementById("loginForm").addEventListener(
@@ -339,41 +348,68 @@
             button.textContent = "جارٍ تسجيل الدخول...";
             message.textContent = "";
 
-            const { data, error } =
-                await supabaseClient.auth.signInWithPassword({
-                    email: email,
-                    password: password
-                });
+            try {
 
-            button.disabled = false;
-            button.textContent = "تسجيل الدخول";
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
 
-            if (error) {
+                if (error) {
+                    message.textContent =
+                        "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.";
+                    return;
+                }
+
+                await showDashboard(data.user);
+
+            } catch (error) {
+
+                console.error(error);
+
                 message.textContent =
-                    "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.";
-                return;
-            }
+                    "حدث خطأ في الاتصال. حاول مرة أخرى.";
 
-            await showDashboard(data.user);
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "تسجيل الدخول";
+
+            }
         }
     );
 
     // التحقق من الجلسة عند فتح الصفحة
     async function checkSession() {
 
-        const { data } =
-            await supabaseClient.auth.getSession();
+        try {
 
-        if (data.session) {
-            await showDashboard(data.session.user);
+            const { data, error } =
+                await supabaseClient.auth.getSession();
+
+            if (error) {
+                throw error;
+            }
+
+            if (data.session) {
+                await showDashboard(data.session.user);
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            message.textContent =
+                "تعذر التحقق من الجلسة. أعد تحميل الصفحة.";
+
         }
     }
 
     // إظهار لوحة التحكم بعد التحقق من الحساب
     async function showDashboard(user) {
 
-        if (!user || user.id !==
-            "9a00f597-b924-4f1c-977e-0154024b863b") {
+        if (!user || user.id !== ADMIN_ID) {
 
             await supabaseClient.auth.signOut();
 
@@ -382,6 +418,7 @@
 
             loginSection.style.display = "block";
             dashboard.style.display = "none";
+
             return;
         }
 
@@ -391,7 +428,7 @@
         await loadBookings();
     }
 
-    // تاريخ اليوم حسب توقيت العراق
+    // الحصول على تاريخ اليوم حسب توقيت العراق
     function getIraqDate() {
 
         const parts = new Intl.DateTimeFormat("en-CA", {
@@ -410,160 +447,107 @@
         return `${values.year}-${values.month}-${values.day}`;
     }
 
-    // تحميل الحجوزات
-    async funtion 
-// تخزين الحجوزات المحمّلة
-let allBookings = [];
+    // تحميل الحجوزات من Supabase
+    async function loadBookings() {
 
-// تحميل الحجوزات من Supabase
-async function loadBookings() {
+        const loading =
+            document.getElementById("loading");
 
-    const loading = document.getElementById("loading");
-    const table = document.getElementById("bookingsTable");
+        const table =
+            document.getElementById("bookingsTable");
 
-    loading.style.display = "block";
-    loading.textContent = "جارٍ تحميل الحجوزات...";
-    table.innerHTML = "";
-
-    const { data, error } = await supabaseClient
-        .from("appointments")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        loading.textContent = "حدث خطأ أثناء تحميل الحجوزات.";
-        console.error(error);
-        return;
-    }
-
-    allBookings = data || [];
-
-    document.getElementById("totalBookings").textContent =
-        allBookings.length;
-
-    const today = getIraqDate();
-
-    document.getElementById("todayBookings").textContent =
-        allBookings.filter(item => item.booking_day === today).length;
-
-    renderBookings();
-}
-
-// عرض الحجوزات بعد تطبيق البحث والتصفية
-function renderBookings() {
-
-    const table = document.getElementById("bookingsTable");
-    const loading = document.getElementById("loading");
-
-    const searchValue = document
-        .getElementById("searchBooking")
-        .value.trim().toLowerCase();
-
-    const selectedDate = document
-        .getElementById("filterDate")
-        .value;
-
-    const filtered = allBookings.filter(item => {
-
-        const name = (item.patient_name || "").toLowerCase();
-        const phone = (item.phone || "").toLowerCase();
-
-        const matchesSearch =
-            name.includes(searchValue) ||
-            phone.includes(searchValue);
-
-        const matchesDate =
-            !selectedDate ||
-            item.appointment_date === selectedDate;
-
-        return matchesSearch && matchesDate;
-    });
-
-    table.innerHTML = "";
-
-    if (filtered.length === 0) {
         loading.style.display = "block";
-        loading.textContent = "لا توجد حجوزات مطابقة للبحث.";
-        return;
-    }
-
-    loading.style.display = "none";
-
-    filtered.forEach(item => {
-
-        const row = document.createElement("tr");
-
-        const values = [
-            item.booking_number,
-            item.patient_name,
-            item.phone,
-            item.doctor || "غير محدد",
-            item.appointment_date || "غير محدد",
-            item.appointment_time || "غير محدد"
-        ];
-
-        values.forEach(value => {
-
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.appendChild(cell);
-
-        });
-
-        table.appendChild(row);
-    });
-}
-
-// تشغيل البحث تلقائياً
-document.getElementById("searchBooking")
-    .addEventListener("input", renderBookings);
-
-// تشغيل التصفية حسب التاريخ
-document.getElementById("filterDate")
-    .addEventListener("change", renderBookings);
-
-// تحديث الحجوزات من قاعدة البيانات
-document.getElementById("refreshBookings")
-    .addEventListener("click", loadBookings);
- {
-
-        const loading = document.getElementById("loading");
-        const table = document.getElementById("bookingsTable");
-
         loading.textContent = "جارٍ تحميل الحجوزات...";
+
         table.innerHTML = "";
 
-        const { data, error } = await supabaseClient
-            .from("appointments")
-            .select("*")
-            .order("created_at", { ascending: false });
+        try {
 
-        if (error) {
+            const { data, error } = await supabaseClient
+                .from("appointments")
+                .select("*")
+                .order("created_at", { ascending: false });
 
-            loading.textContent =
-                "حدث خطأ أثناء تحميل الحجوزات. تحقق من الصلاحيات.";
+            if (error) {
+                throw error;
+            }
+
+            allBookings = data || [];
+
+            document.getElementById("totalBookings").textContent =
+                allBookings.length;
+
+            const today = getIraqDate();
+
+            document.getElementById("todayBookings").textContent =
+                allBookings.filter(
+                    item => item.booking_day === today
+                ).length;
+
+            renderBookings();
+
+        } catch (error) {
 
             console.error(error);
-            return;
+
+            loading.style.display = "block";
+            loading.textContent =
+                "حدث خطأ أثناء تحميل الحجوزات. تحقق من الصلاحيات والاتصال.";
+
         }
+    }
 
-        const bookings = data || [];
-        const today = getIraqDate();
+    // عرض الحجوزات بعد البحث والتصفية
+    function renderBookings() {
 
-        document.getElementById("totalBookings").textContent =
-            bookings.length;
+        const table =
+            document.getElementById("bookingsTable");
 
-        document.getElementById("todayBookings").textContent =
-            bookings.filter(item => item.booking_day === today).length;
+        const loading =
+            document.getElementById("loading");
 
-        if (bookings.length === 0) {
-            loading.textContent = "لا توجد حجوزات حتى الآن.";
+        const searchValue = document
+            .getElementById("searchBooking")
+            .value.trim().toLowerCase();
+
+        const selectedDate =
+            document.getElementById("filterDate").value;
+
+        const filtered = allBookings.filter(item => {
+
+            const name =
+                (item.patient_name || "").toLowerCase();
+
+            const phone =
+                (item.phone || "").toLowerCase();
+
+            const matchesSearch =
+                name.includes(searchValue) ||
+                phone.includes(searchValue);
+
+            const matchesDate =
+                !selectedDate ||
+                item.appointment_date === selectedDate;
+
+            return matchesSearch && matchesDate;
+        });
+
+        table.innerHTML = "";
+
+        if (filtered.length === 0) {
+
+            loading.style.display = "block";
+            loading.textContent =
+                allBookings.length === 0
+                ? "لا توجد حجوزات حتى الآن."
+                : "لا توجد حجوزات مطابقة للبحث.";
+
             return;
         }
 
         loading.style.display = "none";
 
-        bookings.forEach(item => {
+        filtered.forEach(item => {
 
             const row = document.createElement("tr");
 
@@ -580,14 +564,31 @@ document.getElementById("refreshBookings")
 
                 const cell = document.createElement("td");
 
-                cell.textContent = value;
+                cell.textContent =
+                    value === null || value === undefined
+                    ? "غير محدد"
+                    : value;
 
                 row.appendChild(cell);
+
             });
 
             table.appendChild(row);
+
         });
     }
+
+    // البحث بالاسم أو رقم الهاتف
+    document.getElementById("searchBooking")
+        .addEventListener("input", renderBookings);
+
+    // التصفية حسب تاريخ الموعد
+    document.getElementById("filterDate")
+        .addEventListener("change", renderBookings);
+
+    // تحديث الحجوزات
+    document.getElementById("refreshBookings")
+        .addEventListener("click", loadBookings);
 
     // تسجيل الخروج
     document.getElementById("logoutButton").addEventListener(
@@ -596,15 +597,21 @@ document.getElementById("refreshBookings")
 
             await supabaseClient.auth.signOut();
 
+            allBookings = [];
+
             dashboard.style.display = "none";
             loginSection.style.display = "block";
 
             document.getElementById("password").value = "";
+
             message.textContent = "";
+
         }
     );
 
+    // بدء التحقق من الجلسة
     checkSession();
+
 </script>
 
 </body>
