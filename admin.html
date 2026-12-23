@@ -285,6 +285,8 @@
                         <th>الطبيب</th>
                         <th>تاريخ الموعد</th>
                         <th>الوقت</th>
+<th>حالة الحجز</th>
+<th>إجراء</th>
                     </tr>
                 </thead>
 
@@ -498,84 +500,137 @@
     }
 
     // عرض الحجوزات بعد البحث والتصفية
-    function renderBookings() {
+  
+function renderBookings() {
 
-        const table =
-            document.getElementById("bookingsTable");
+    const table = document.getElementById("bookingsTable");
+    const loading = document.getElementById("loading");
 
-        const loading =
-            document.getElementById("loading");
+    const searchValue = document
+        .getElementById("searchBooking")
+        .value.trim().toLowerCase();
 
-        const searchValue = document
-            .getElementById("searchBooking")
-            .value.trim().toLowerCase();
+    const selectedDate = document
+        .getElementById("filterDate")
+        .value;
 
-        const selectedDate =
-            document.getElementById("filterDate").value;
+    const filtered = allBookings.filter(item => {
 
-        const filtered = allBookings.filter(item => {
+        const name = (item.patient_name || "").toLowerCase();
+        const phone = (item.phone || "").toLowerCase();
 
-            const name =
-                (item.patient_name || "").toLowerCase();
+        const matchesSearch =
+            name.includes(searchValue) ||
+            phone.includes(searchValue);
 
-            const phone =
-                (item.phone || "").toLowerCase();
+        const matchesDate =
+            !selectedDate ||
+            item.appointment_date === selectedDate;
 
-            const matchesSearch =
-                name.includes(searchValue) ||
-                phone.includes(searchValue);
+        return matchesSearch && matchesDate;
+    });
 
-            const matchesDate =
-                !selectedDate ||
-                item.appointment_date === selectedDate;
+    table.innerHTML = "";
 
-            return matchesSearch && matchesDate;
+    if (filtered.length === 0) {
+        loading.style.display = "block";
+        loading.textContent = "لا توجد حجوزات مطابقة للبحث.";
+        return;
+    }
+
+    loading.style.display = "none";
+
+    filtered.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            item.booking_number,
+            item.patient_name,
+            item.phone,
+            item.doctor || "غير محدد",
+            item.appointment_date || "غير محدد",
+            item.appointment_time || "غير محدد"
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
         });
 
-        table.innerHTML = "";
+        // قائمة حالة الحجز
+        const statusCell = document.createElement("td");
+        const statusSelect = document.createElement("select");
 
-        if (filtered.length === 0) {
+        const statuses = [
+            { value: "pending", label: "قيد الانتظار" },
+            { value: "confirmed", label: "مؤكد" },
+            { value: "completed", label: "مكتمل" },
+            { value: "cancelled", label: "ملغي" }
+        ];
 
-            loading.style.display = "block";
-            loading.textContent =
-                allBookings.length === 0
-                ? "لا توجد حجوزات حتى الآن."
-                : "لا توجد حجوزات مطابقة للبحث.";
-
-            return;
-        }
-
-        loading.style.display = "none";
-
-        filtered.forEach(item => {
-
-            const row = document.createElement("tr");
-
-            const values = [
-                item.booking_number,
-                item.patient_name,
-                item.phone,
-                item.doctor || "غير محدد",
-                item.appointment_date || "غير محدد",
-                item.appointment_time || "غير محدد"
-            ];
-
-            values.forEach(value => {
-
-                const cell = document.createElement("td");
-
-                cell.textContent =
-                    value === null || value === undefined
-                    ? "غير محدد"
-                    : value;
-
-                row.appendChild(cell);
-
-            });
-
-            table.appendChild(row);
-
+        statuses.forEach(status => {
+            const option = document.createElement("option");
+            option.value = status.value;
+            option.textContent = status.label;
+            statusSelect.appendChild(option);
         });
+
+        statusSelect.value = item.status || "pending";
+        statusCell.appendChild(statusSelect);
+        row.appendChild(statusCell);
+
+        // زر حفظ الحالة
+        const actionCell = document.createElement("td");
+        const saveButton = document.createElement("button");
+
+        saveButton.textContent = "حفظ الحالة";
+
+        saveButton.addEventListener("click", async function() {
+            await updateBookingStatus(
+                item.id,
+                statusSelect.value,
+                saveButton
+            );
+        });
+
+        actionCell.appendChild(saveButton);
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+    });
+}
+
+// تحديث حالة الحجز في قاعدة البيانات
+async function updateBookingStatus(bookingId, newStatus, button) {
+
+    button.disabled = true;
+    button.textContent = "جارٍ الحفظ...";
+
+    const { error } = await supabaseClient
+        .from("appointments")
+        .update({ status: newStatus })
+        .eq("id", bookingId);
+
+    if (error) {
+        console.error(error);
+        alert("تعذر تحديث حالة الحجز. حاول مرة أخرى.");
+        button.disabled = false;
+        button.textContent = "حفظ الحالة";
+        return;
+    }
+
+    const booking = allBookings.find(item => item.id === bookingId);
+
+    if (booking) {
+        booking.status = newStatus;
+    }
+
+    renderBookings();
+
+    alert("تم تحديث حالة الحجز بنجاح.");
+}
     }
 
     // البحث بالاسم أو رقم الهاتف
