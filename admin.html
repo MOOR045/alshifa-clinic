@@ -468,7 +468,7 @@
             const { data, error } = await supabaseClient
                 .from("appointments")
                 .select("*")
-                .order("created_at", { ascending: false });
+                .order("created_at", { ascending: true });
 
             if (error) {
                 throw error;
